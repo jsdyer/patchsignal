@@ -53,8 +53,10 @@
       }
     ]
   },
-  "result_directory": {
-    "path": "patch-review/",
-    "title": "CVE patch review worksheet and vendor update guides"
-  }
+  "use_cases": [
+    {
+      "path": "patch-review/",
+      "title": "CVE patch review worksheet and vendor update guides"
+    }
+  ]
 }
