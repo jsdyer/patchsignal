@@ -3,7 +3,7 @@
 Investigate a public CVE through official CVE Program records and FIRST EPSS scores. The catalogue view is limited to CISA's known-exploited vulnerabilities and can filter by product, score threshold, or ransomware flag. A standalone lookup works for a CVE outside that catalogue. Lookup nicknames are a small curated set.
 
 <!-- coolcode:guide -->
-Paste CVE identifiers from your inventory or a bulletin to match up to 250 distinct IDs against the saved CISA known-exploited catalogue. Open an identifier for affected-version records, patch guidance and FIRST EPSS estimates. Not listed in KEV does not mean safe, and an ID match does not establish that your installed version is affected.
+Match up to 250 distinct CVEs against the saved CISA catalogue, record which updates need review and export the full worksheet as CSV. Review statuses stay in this tab. Open a CVE individually for affected-version records and FIRST EPSS estimates.
 <!-- /coolcode:guide -->
 
 [Search Canadian notices in The Exploit Graveyard](https://coolcode.ca/exploitgraveyard/).
@@ -18,9 +18,11 @@ The build downloads CISA's [official CC0 KEV mirror](https://github.com/cisagov/
 The browser sends exact CVE identifiers to the CVE Program and FIRST APIs. EPSS estimates the probability of attempted exploitation in the following 30 days. Scores, CISA confirmation, vendor affected-version ranges and product deployment context answer different questions. A CISA due date is displayed as published.
 
 
-## Added browser workflow
+## Review a private shortlist
 
-Paste CVE identifiers from your inventory or a bulletin to match up to 250 distinct IDs against the saved CISA known-exploited catalogue. Open an identifier for affected-version records, patch guidance and FIRST EPSS estimates. Not listed in KEV does not mean safe, and an ID match does not establish that your installed version is affected.
+The [patch review guide](https://coolcode.ca/patchsignal/patch-review/) links official vendor update finders and explains CISA's federal agency due dates. Match a shortlist, then choose Needs review, Update scheduled, Remediated or Not applicable per ID. Open-work filtering keeps the first two statuses. Rechecking a revised list retains decisions on IDs still present. Download the CSV before reloading or closing the tab. All rows are exported, including unlisted IDs and rows hidden by the filter. No local or server storage is used for this worksheet.
+
+The offline worksheet logic is covered by `node --test tests/*.test.mjs`. The daily build also writes a project sitemap from the static HTML routes.
 
 <!-- schedule-reliability -->
 ## Schedule reliability

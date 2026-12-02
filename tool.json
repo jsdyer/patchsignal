@@ -1,7 +1,7 @@
 {
   "id": "patchsignal",
   "title": "Patch Signal",
-  "description": "Check CVE shortlists against known exploitation, inspect affected versions and follow patch guidance.",
+  "description": "Review a CVE shortlist against CISA KEV, track patch decisions and export a remediation worksheet.",
   "category": "security",
   "tags": [
     "cisa",
@@ -52,5 +52,9 @@
         "label": "EPSS score date"
       }
     ]
+  },
+  "result_directory": {
+    "path": "patch-review/",
+    "title": "CVE patch review worksheet and vendor update guides"
   }
 }

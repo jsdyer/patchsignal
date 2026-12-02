@@ -12,6 +12,7 @@ import shutil
 import tempfile
 import time
 from urllib.request import Request, urlopen
+from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CISA = "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json"
@@ -101,6 +102,12 @@ def main():
         staged = Path(temp) / "site"
         shutil.copytree(ROOT / "web", staged)
         (staged / "kev.json").write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+        for page in sorted(staged.rglob("index.html")):
+            folder = page.parent.relative_to(staged).as_posix()
+            url = "https://coolcode.ca/patchsignal/" + (folder + "/" if folder != "." else "")
+            ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url
+        ET.ElementTree(sitemap).write(staged / "sitemap.xml", encoding="utf-8", xml_declaration=True)
         if output.exists():
             shutil.rmtree(output)
         staged.rename(output)

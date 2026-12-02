@@ -63,3 +63,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #cve-id{font-family:var(--mono);overflow-wrap:anywhere}
 
 #inventory-input{display:block;width:100%;box-sizing:border-box;min-height:7rem;padding:.8rem;border:1px solid #bdc9c3;border-radius:6px;font:inherit}#inventory-results{overflow-x:auto}
+.hero a { color: var(--accent); }
+#inventory-rows td { white-space: normal; vertical-align: top; }
+#inventory-rows td:first-child { min-width: 11rem; }
+#inventory-rows td:nth-child(4) { min-width: 13rem; }
+#inventory-rows select { min-width: 9rem; }
+#inventory-rows .vendor { display: block; margin-top: .25rem; color: var(--muted); }
+#inventory-form textarea { margin-bottom: .5rem; }

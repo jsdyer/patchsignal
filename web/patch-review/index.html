@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Check a CVE against your installed release, find official vendor updates, interpret CISA agency due dates and create a private patch-review worksheet.">
+<title>CVE patch review worksheet and vendor update guides · CoolCode</title>
+<link rel="canonical" href="https://coolcode.ca/patchsignal/patch-review/">
+<link rel="stylesheet" href="../style.css">
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+<header class="mast"><nav class="wrap nav" aria-label="Main"><a class="brand" href="https://coolcode.ca/">CoolCode.ca</a><a href="../">Patch Signal</a></nav>
+<div class="wrap hero"><h1>CVE patch review worksheet</h1><p>Decide which updates apply to the software you maintain, record the work and export a handoff for the next maintenance window.</p>
+<p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p></div></header>
+<main class="wrap stack">
+<section class="panel stack"><h2>Match a bulletin to your own software</h2>
+<p>Start with the CVE identifiers from a vendor bulletin or an inventory you already have. Paste them into Patch Signal to match up to 250 distinct IDs against its saved CISA catalogue. The worksheet includes every ID you submitted and records the catalogue’s release date.</p>
+<p><a class="btn" href="../#inventory">Open the patch review worksheet</a></p>
+<p>A catalogue match means CISA has recorded evidence of exploitation. To determine whether the issue applies to your system, compare the installed product, release and package build with the vendor’s affected and fixed versions. An identifier outside the catalogue can still require an update.</p></section>
+<section class="panel stack"><h2>Find the update for your release</h2>
+<p>Use the publisher that supplies the installed software. For example, to review an Ubuntu package, find the notice for your Ubuntu release and compare its fixed package version with the version on your inventory.</p>
+<ul class="list">
+<li><a href="https://ubuntu.com/security/notices">Ubuntu Security Notices</a> list fixes issued for official Ubuntu packages.</li>
+<li><a href="https://www.debian.org/security/">Debian Security Information</a> links Debian advisories and its package security tracker.</li>
+<li><a href="https://access.redhat.com/security/security-updates/security-advisories">Red Hat Security Updates</a> explains how to find the applicable product erratum.</li>
+<li><a href="https://msrc.microsoft.com/update-guide">Microsoft Security Update Guide</a> lets you look up the CVE and check the affected Microsoft product and update.</li>
+<li><a href="https://support.apple.com/en-ca/100100">Apple security releases</a> lists software updates and links their published security content.</li>
+</ul></section>
+<section class="panel stack"><h2>Read the CISA due date</h2>
+<p>The worksheet copies the due date and required action from CISA’s catalogue for each listed ID. <a href="https://www.cisa.gov/news-events/directives/binding-operational-directive-22-01">Binding Operational Directive 22-01</a> sets remediation requirements for U.S. federal civilian executive branch agencies. Other organizations can use the date as context when setting a maintenance deadline. A past date alone gives no information about whether your team has already applied the update.</p>
+<p>Rows outside the saved catalogue have no CISA due date. The individual lookup also offers a separate FIRST EPSS estimate of how likely exploitation is in the next 30 days. That estimate does not determine which build fixes your software.</p>
+<p><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA Known Exploited Vulnerabilities Catalog</a> · <a href="https://www.first.org/epss/">FIRST EPSS</a></p></section>
+<section class="panel stack"><h2>Record your decision</h2>
+<p>Leave a row at <strong>Needs review</strong> until you confirm which release you run. Choose <strong>Update scheduled</strong> for open work, <strong>Remediated</strong> after verifying the installed fix or mitigation, or <strong>Not applicable</strong> after confirming that your installation falls outside the affected scope.</p>
+<p>“Show open work only” keeps the first two statuses visible. The CSV includes every ID, its review status and the CISA source fields from that edition, even when the table is filtered. Your shortlist and decisions stay in memory in the tab. Download the CSV before closing or reloading it.</p>
+</section>
+</main><footer class="wrap foot"><a href="../">Patch Signal</a><a href="https://github.com/jsdyer/patchsignal">Source and methodology</a></footer>
+</body></html>

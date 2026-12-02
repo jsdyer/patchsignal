@@ -1,5 +1,5 @@
 import { cveOf, matchRows, probabilities, advisoryLink } from './model.mjs';
-import {inventoryMatches} from './inventory.mjs';
+import {inventoryMatches, isOpen, reviewStates, worksheetCsv} from './inventory.mjs?v=3';
 
 const $ = id => document.getElementById(id);
 const form = $('lookup'), input = form.elements.query;
@@ -212,14 +212,74 @@ $('next').addEventListener('click',()=>{currentPage++;renderBrowse();});
 const shared = new URLSearchParams(location.hash.slice(1)).get('cve');
 if (shared && cveOf(shared)) input.value = cveOf(shared);
 
-$('inventory-form').addEventListener('submit',async event=>{
- event.preventDefault();await localData;
- try{
-  if(!snapshot)throw Error('The KEV snapshot could not load. Retry after reloading the page.');
-  const matches=inventoryMatches($('inventory-input').value,snapshot.rows);
-  $('inventory-status').textContent=matches.filter(r=>r.kev).length+' of '+matches.length+' identifiers appear in CISA KEV ('+snapshot.kevDate.slice(0,10)+'). Absence from KEV does not mean safe. This matches identifiers, not installed software versions.';
-  $('inventory-rows').replaceChildren(...matches.map(({id,kev})=>{
-   const row=node('tr'),cell=node('td'),control=node('button',id);control.type='button';control.addEventListener('click',()=>lookup(id));cell.append(control);row.append(cell,node('td',kev?'Known exploited':'Not in this snapshot'),node('td',kev?kev.vendor+' · '+kev.product:'—'),node('td',kev?.action||'Review the vendor advisory and affected versions.'));return row;
+let shortlist = [];
+const dispositions = new Map();
+
+function updateWorksheet() {
+  const open = shortlist.filter(({id}) => isOpen(dispositions.get(id)));
+  const visible = $('open-only').checked ? open : shortlist;
+  $('worksheet-summary').textContent = `${open.length} open of ${shortlist.length} identifiers · showing ${visible.length}`;
+  $('inventory-rows').replaceChildren(...visible.map(({id, kev}) => {
+    const tr = node('tr');
+    const identity = node('td');
+    const investigate = node('button', id);
+    investigate.type = 'button';
+    investigate.addEventListener('click', () => {
+      lookup(id);
+      $('detail').scrollIntoView({block:'start'});
+    });
+    identity.append(investigate, node('span', kev ? 'CISA KEV' : 'Outside this snapshot', 'vendor'));
+    const review = node('td');
+    const select = node('select');
+    select.setAttribute('aria-label', 'Review status for ' + id);
+    select.append(...reviewStates.map(state => new Option(state, state)));
+    select.value = dispositions.get(id) ?? reviewStates[0];
+    select.addEventListener('change', () => {
+      dispositions.set(id, select.value);
+      const removed = $('open-only').checked && !isOpen(select.value);
+      updateWorksheet();
+      const next = Array.from($('inventory-rows').querySelectorAll('select'));
+      const focus = removed ? next[0] : next.find(el => el.getAttribute('aria-label') === select.getAttribute('aria-label'));
+      (focus ?? $('open-only')).focus();
+    });
+    review.append(select);
+    tr.append(identity, node('td', kev ? kev.vendor + ' · ' + kev.product : '—'),
+      node('td', kev?.due ?? '—'), node('td', kev?.action || 'Review vendor guidance for the installed version.'), review);
+    return tr;
   }));
- }catch(error){$('inventory-status').textContent=error.message;$('inventory-rows').replaceChildren();}
+}
+
+$('inventory-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  await localData;
+  try {
+    if (!snapshot) throw Error('The KEV snapshot could not load. Retry after reloading the page.');
+    shortlist = inventoryMatches($('inventory-input').value, snapshot.rows);
+    const ids = new Set(shortlist.map(match => match.id));
+    for (const id of dispositions.keys()) if (!ids.has(id)) dispositions.delete(id);
+    const listed = shortlist.filter(match => match.kev).length;
+    $('inventory-status').textContent = `${listed} of ${shortlist.length} identifiers appear in CISA KEV (${snapshot.kevDate.slice(0, 10)}). Check the vendor advisory for the installed version, including IDs outside KEV.`;
+    $('worksheet').hidden = false;
+    updateWorksheet();
+  } catch (error) {
+    $('inventory-status').textContent = error.message;
+    shortlist = [];
+    $('worksheet').hidden = true;
+    $('inventory-rows').replaceChildren();
+  }
+});
+
+$('open-only').addEventListener('change', updateWorksheet);
+$('export-worksheet').addEventListener('click', () => {
+  if (!shortlist.length) return;
+  const edition = snapshot.kevDate.slice(0, 10);
+  const csv = worksheetCsv(shortlist, dispositions, edition);
+  const url = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+  const download = document.createElement('a');
+  download.href = url;
+  download.download = 'patch-review-' + edition + '.csv';
+  document.body.append(download);
+  download.click();
+  download.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
