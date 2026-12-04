@@ -1,7 +1,7 @@
 {
   "id": "patchsignal",
   "title": "Patch Signal",
-  "description": "Review a CVE shortlist against CISA KEV, track patch decisions and export a remediation worksheet.",
+  "description": "Compare familiar vulnerabilities by known exploitation and daily probability estimates, check versions and try a patch review worksheet.",
   "category": "security",
   "tags": [
     "cisa",
@@ -11,7 +11,11 @@
     "patch",
     "zero",
     "day",
-    "vulnerability"
+    "vulnerability",
+    "php2shell",
+    "Linux",
+    "Log4Shell",
+    "Ubuntu"
   ],
   "icon": "crosshair",
   "url": "/patchsignal/",
@@ -54,6 +58,10 @@
     ]
   },
   "use_cases": [
+    {
+      "path": "compare/",
+      "title": "Compare daily exploitation estimates for familiar vulnerabilities"
+    },
     {
       "path": "patch-review/",
       "title": "CVE patch review worksheet and vendor update guides"

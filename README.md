@@ -3,7 +3,7 @@
 Investigate a public CVE through official CVE Program records and FIRST EPSS scores. The catalogue view is limited to CISA's known-exploited vulnerabilities and can filter by product, score threshold, or ransomware flag. A standalone lookup works for a CVE outside that catalogue. Lookup nicknames are a small curated set.
 
 <!-- coolcode:guide -->
-Match up to 250 distinct CVEs against the saved CISA catalogue, record which updates need review and export the full worksheet as CSV. Review statuses stay in this tab. Open a CVE individually for affected-version records and FIRST EPSS estimates.
+Pick php2shell to compare both identifiers. The saved cards show known exploitation and a dated 30-day estimate. Open a live lookup for affected versions, or follow the notice history in Exploit Graveyard. Try the sample worksheet to review several bugs and export decisions.
 <!-- /coolcode:guide -->
 
 [Search Canadian notices in The Exploit Graveyard](https://coolcode.ca/exploitgraveyard/).
@@ -13,10 +13,14 @@ python3 scripts/build.py
 python3 -m http.server --directory dist 8080
 ```
 
-The build downloads CISA's [official CC0 KEV mirror](https://github.com/cisagov/kev-data) and the [FIRST EPSS daily data](https://www.first.org/epss/data), then retains only the latter's matching scores. EPSS data is attributed to FIRST and distributed under the licence documented at the source. Build-time EPSS download failure leaves score cells unavailable, with live lookup still supported. Refresh the static catalogue daily in GitHub Actions.
+The build downloads CISA's [official CC0 KEV mirror](https://github.com/cisagov/kev-data) and the [FIRST EPSS daily data](https://www.first.org/epss/data), then retains scores for catalogue entries and named examples. EPSS data is attributed to FIRST and distributed under the licence documented at the source. Build-time EPSS download failure leaves score cells unavailable, with live lookup still supported. Refresh the static catalogue daily in GitHub Actions.
 
 The browser sends exact CVE identifiers to the CVE Program and FIRST APIs. EPSS estimates the probability of attempted exploitation in the following 30 days. Scores, CISA confirmation, vendor affected-version ranges and product deployment context answer different questions. A CISA due date is displayed as published.
 
+
+## Named comparisons
+
+Edit `cases.json` to add names, aliases, identifiers and the matching Exploit Graveyard case slug. Keep paired identifiers together. The daily build generates the buttons, [score comparison](https://coolcode.ca/patchsignal/compare/) and sitemap. Push to main for Pages publication. Run `node --test tests/*.test.mjs` and, with Playwright and Chromium installed, `python3 tests/browser.py` after building. Saved cards and shared links need no live API calls. Choosing an individual live lookup sends the identifier to the stated providers.
 
 ## Review a private shortlist
 

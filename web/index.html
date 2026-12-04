@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Look up CVEs, compare exploitation signals and explore the CISA known-exploited catalogue.">
+<meta name="description" content="Compare php2shell, Ubuntu kernel issues and other familiar CVEs by affected versions, CISA evidence and FIRST estimates. Try a sample patch worksheet.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.first.org https://cveawg.mitre.org; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>CVE Patch and Advisory Checker · CoolCode</title>
 <link rel="stylesheet" href="style.css">
-<script type="module" src="app.mjs?v=3"></script>
+<script type="module" src="app.mjs?v=4"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/patchsignal/">
 </head>
@@ -15,22 +15,17 @@
 <header class="mast"><nav class="wrap nav" aria-label="Main"><a class="brand" href="https://coolcode.ca/">$_ CoolCode.ca</a><a href="https://coolcode.ca/exploitgraveyard/">Exploit Graveyard ↗</a></nav>
 <div class="wrap hero"><h1>Patch <span>Signal</span></h1><p>Review a CVE before scheduling a patch. Compare the affected product versions, FIRST’s recent probability estimates and CISA’s evidence of exploitation.</p><p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p></div></header>
 <main id="main" class="wrap stack">
-<section class="panel stack" id="inventory">
-<h2>Check your CVE shortlist</h2>
-<form id="inventory-form"><label class="field">Paste CVEs from an inventory or bulletin<textarea id="inventory-input" rows="4" maxlength="100000" placeholder="CVE-2021-44228&#10;CVE-2024-3094" required></textarea></label><button class="primary" type="submit">Match against CISA KEV</button></form>
-<p>Your shortlist and review decisions stay in this tab. Opening an individual CVE sends its identifier to the CVE Program and FIRST.</p>
-<p><a href="./patch-review/">Find vendor security updates and interpret CISA due dates</a></p>
-<p id="inventory-status" role="status"></p>
-<div id="worksheet" class="stack" hidden>
-<div class="row spread"><label><input id="open-only" type="checkbox">Show open work only</label><button type="button" id="export-worksheet">Download full worksheet (CSV)</button></div>
-<p class="muted">Review statuses describe your own work. Export before closing or reloading this page. The published due dates apply to U.S. federal civilian executive branch agencies.</p>
-<p id="worksheet-summary" class="status" role="status"></p>
-<div class="table" tabindex="0" aria-label="Patch review worksheet"><table><thead><tr><th scope="col">CVE and evidence</th><th scope="col">Product</th><th scope="col">CISA agency due date</th><th scope="col">Action</th><th scope="col">Your review</th></tr></thead><tbody id="inventory-rows"></tbody></table></div>
-</div></section>
+<section id="examples" class="panel stack"><h2>Pick a bug you remember</h2>
+<p>See the saved evidence immediately. Use the live lookup for affected versions and the recent score chart. For the history behind a headline, follow its notice timeline.</p>
+<div class="chips starters"><!-- examples --></div>
+<div class="links"><a href="./compare/">Compare all their scores →</a><a href="#inventory">Try a patch worksheet</a><a href="#lookup-title">Enter a CVE</a></div>
+</section>
+<section class="panel stack" id="preview" tabindex="-1" hidden><h2 id="preview-title"></h2><div id="signals" class="grid"></div>
+<p>FIRST estimates the chance of exploitation activity in the next 30 days. CISA tracks evidence of past exploitation. Neither tells you whether your computer is affected.</p>
+<p>Live lookup sends the selected public identifier to the CVE Program and FIRST.</p><div id="case-links" class="links"></div></section>
 <section class="panel stack" aria-labelledby="lookup-title"><h2 id="lookup-title">Investigate a CVE</h2>
 <p>Start with a CVE from your software inventory or a vendor bulletin. For Canadian advisory dates and wording, <a href="../exploitgraveyard/">search Cyber Centre notices in The Exploit Graveyard</a>.</p>
 <form id="lookup"><div class="row"><label class="field">CVE identifier or known nickname<input name="query" maxlength="52" placeholder="CVE-2021-44228 or Log4Shell" autocomplete="off" required></label><button class="primary">Look up</button></div></form>
-<div class="chips" aria-label="Example lookups"><button data-cve="CVE-2021-44228">Log4Shell</button><button data-cve="CVE-2024-3400">PAN-OS</button><button data-cve="CVE-2024-3094">XZ Utils</button></div>
 <p class="status" id="lookup-status" role="status">Exact lookups contact the CVE Program and FIRST EPSS.</p>
 </section>
 <section id="detail" class="panel stack" aria-labelledby="cve-id" hidden>
@@ -47,6 +42,18 @@
 </div>
 <details id="affected" hidden><summary>Affected products and advisory references</summary><ul id="products" class="list"></ul><ul id="references" class="list"></ul></details>
 </section>
+<section class="panel stack" id="inventory">
+<h2>Check your CVE shortlist</h2>
+<button id="sample-list" type="button">Try a PHP, Linux and Log4j shortlist</button><p id="sample-hint">The example runs locally and leaves any existing shortlist alone.</p><form id="inventory-form"><label class="field">Paste CVEs from an inventory or bulletin<textarea id="inventory-input" rows="4" maxlength="100000" placeholder="CVE-2021-44228&#10;CVE-2024-3094" required></textarea></label><button class="primary" type="submit">Match against CISA KEV</button></form>
+<p>Your shortlist and review decisions stay in this tab. Opening an individual CVE sends its identifier to the CVE Program and FIRST.</p>
+<p><a href="./patch-review/">Find vendor security updates and interpret CISA due dates</a></p>
+<p id="inventory-status" role="status"></p>
+<div id="worksheet" class="stack" hidden>
+<div class="row spread"><label><input id="open-only" type="checkbox">Show open work only</label><button type="button" id="export-worksheet">Download full worksheet (CSV)</button></div>
+<p class="muted">Review statuses describe your own work. Export before closing or reloading this page. The published due dates apply to U.S. federal civilian executive branch agencies.</p>
+<p id="worksheet-summary" class="status" role="status"></p>
+<div class="table" tabindex="0" aria-label="Patch review worksheet"><table><thead><tr><th scope="col">CVE and evidence</th><th scope="col">Product</th><th scope="col">CISA agency due date</th><th scope="col">Action</th><th scope="col">Your review</th></tr></thead><tbody id="inventory-rows"></tbody></table></div>
+</div></section>
 <section class="panel stack" id="catalogue" aria-labelledby="browse-title">
 <div class="row spread"><h2 id="browse-title">Browse CISA’s known-exploited catalogue</h2><span class="badge" id="catalogue-count">Loading</span></div>
 <p id="sources-date" class="muted"></p>

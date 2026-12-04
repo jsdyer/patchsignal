@@ -1,0 +1,157 @@
+[
+  {
+    "slug": "php2shell",
+    "name": "PHP · php2shell",
+    "ids": [
+      "CVE-2026-109618",
+      "CVE-2026-109619"
+    ],
+    "aliases": [
+      "php bug",
+      "php 2026",
+      "php2shell"
+    ]
+  },
+  {
+    "slug": "linux-ipv4",
+    "name": "Linux · Ubuntu and the IPv4 fix",
+    "ids": [
+      "CVE-2026-98432"
+    ],
+    "aliases": [
+      "ubuntu kernel",
+      "linux ipv4",
+      "ubuntu delay"
+    ]
+  },
+  {
+    "slug": "copy-fail",
+    "name": "Copy Fail",
+    "ids": [
+      "CVE-2026-31431"
+    ],
+    "aliases": [
+      "copy fail",
+      "copyfail"
+    ]
+  },
+  {
+    "slug": "dirty-frag",
+    "name": "Dirty Frag",
+    "ids": [
+      "CVE-2026-43284",
+      "CVE-2026-43500"
+    ],
+    "aliases": [
+      "dirty frag",
+      "dirtyfrag"
+    ]
+  },
+  {
+    "slug": "log4shell",
+    "name": "Log4Shell",
+    "ids": [
+      "CVE-2021-44228"
+    ],
+    "aliases": [
+      "log4shell",
+      "log4j"
+    ]
+  },
+  {
+    "slug": "heartbleed",
+    "name": "Heartbleed",
+    "ids": [
+      "CVE-2014-0160"
+    ],
+    "aliases": [
+      "heartbleed"
+    ]
+  },
+  {
+    "slug": "xz-utils",
+    "name": "XZ Utils backdoor",
+    "ids": [
+      "CVE-2024-3094"
+    ],
+    "aliases": [
+      "xz",
+      "xz utils"
+    ]
+  },
+  {
+    "slug": "php-cgi",
+    "name": "PHP CGI on Windows",
+    "ids": [
+      "CVE-2024-4577"
+    ],
+    "aliases": [
+      "php cgi",
+      "php 2024"
+    ]
+  },
+  {
+    "slug": "dirty-pipe",
+    "name": "Dirty Pipe",
+    "ids": [
+      "CVE-2022-0847"
+    ],
+    "aliases": [
+      "dirty pipe",
+      "dirtypipe"
+    ]
+  },
+  {
+    "slug": "dirty-cow",
+    "name": "Dirty COW",
+    "ids": [
+      "CVE-2016-5195"
+    ],
+    "aliases": [
+      "dirty cow",
+      "dirtycow"
+    ]
+  },
+  {
+    "slug": "shellshock",
+    "name": "Shellshock",
+    "ids": [
+      "CVE-2014-6271"
+    ],
+    "aliases": [
+      "shellshock"
+    ]
+  },
+  {
+    "slug": "eternalblue",
+    "name": "EternalBlue and WannaCry",
+    "ids": [
+      "CVE-2017-0144"
+    ],
+    "aliases": [
+      "eternalblue",
+      "wannacry",
+      "ms17-010"
+    ]
+  },
+  {
+    "slug": "bluekeep",
+    "name": "BlueKeep",
+    "ids": [
+      "CVE-2019-0708"
+    ],
+    "aliases": [
+      "bluekeep"
+    ]
+  },
+  {
+    "slug": "printnightmare",
+    "name": "PrintNightmare",
+    "ids": [
+      "CVE-2021-34527"
+    ],
+    "aliases": [
+      "printnightmare"
+    ]
+  }
+]

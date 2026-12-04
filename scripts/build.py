@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a small CISA KEV index enriched with FIRST EPSS scores."""
 import argparse
+import examples
 import csv
 from datetime import date, datetime, timezone
 import gzip
@@ -86,8 +87,12 @@ def main():
     args = parser.parse_args()
     source = json.loads(args.kev.read_bytes() if args.kev else download(CISA, 8_000_000))
     rows = list(kev_rows(source))
+    cases = json.loads((ROOT / "cases.json").read_text())
+    featured = {code for case in cases for code in case["ids"]}
+    if not featured or not all(ID.fullmatch(code) for code in featured):
+        raise ValueError("Check the featured CVE identifiers")
     try:
-        day, scores = epss_scores(args.epss.read_bytes() if args.epss else download(EPSS, 20_000_000), {row["id"] for row in rows})
+        day, scores = epss_scores(args.epss.read_bytes() if args.epss else download(EPSS, 20_000_000), {row["id"] for row in rows} | featured)
     except (OSError, ValueError, EOFError) as error:
         if args.epss:
             raise
@@ -95,13 +100,14 @@ def main():
         day, scores = None, {}
     for row in rows:
         row["score"] = scores.get(row["id"])
-    snapshot = {"rows": rows, "kevDate": source["dateReleased"], "epssDate": day,
+    snapshot = {"featuredScores": {k:scores[k] for k in sorted(featured) if k in scores}, "rows": rows, "kevDate": source["dateReleased"], "epssDate": day,
                 "built": datetime.now(timezone.utc).isoformat()}
     output = ROOT / "dist"
     with tempfile.TemporaryDirectory(dir=ROOT) as temp:
         staged = Path(temp) / "site"
         shutil.copytree(ROOT / "web", staged)
         (staged / "kev.json").write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        examples.render(staged,cases,snapshot,scores)
         sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
         for page in sorted(staged.rglob("index.html")):
             folder = page.parent.relative_to(staged).as_posix()

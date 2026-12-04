@@ -24,3 +24,14 @@ test('full CSV preserves unlisted and completed rows with an explicit source edi
   assert.match(csv, /"CVE-2099-9999","Needs review","Not listed in this snapshot","","","","","","2026-12-01"/);
   assert.equal(csv.trimEnd().split('\r\n').length, 3);
 });
+
+import {registerCase,caseIds,cveOf,matchRows} from '../web/model.mjs';
+test('a shared nickname finds both identifiers and leaves exact searches precise',()=>{
+ const ids=['CVE-2099-1234','CVE-2099-1235'];
+ registerCase(['Example pair'],ids);
+ assert.deepEqual(caseIds('example-pair'),ids);
+ const rows=ids.map(id=>({id,added:'2099-01-01'}));
+ assert.equal(matchRows(rows,'Example pair','recent').length,2);
+ assert.equal(matchRows(rows,ids[1],'recent').length,1);
+ assert.equal(cveOf('unrecognised'),null);
+});

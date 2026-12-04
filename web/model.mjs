@@ -8,6 +8,17 @@ const alias = {
   xz: 'CVE-2024-3094',
 };
 
+const groups = new Map();
+export function registerCase(names, ids) {
+  for (const name of names) {
+    groups.set(compact(name), ids);
+    alias[compact(name)] = ids[0];
+  }
+}
+export function caseIds(value) {
+  return groups.get(compact(value)) || [];
+}
+
 function compact(value) {
   return String(value ?? '').toLowerCase().replace(/[^a-z\d]/g, '');
 }
@@ -20,11 +31,12 @@ export function cveOf(value) {
 }
 
 export function matchRows(rows, term, view) {
-  const id = cveOf(term);
+  const id = cveOf(term), group = caseIds(term);
   const tokens = term.toLowerCase().trim().split(/\s+/).filter(Boolean);
   return rows.filter(row => {
     if (view === 'watch' && !(row.score?.[0] >= .10)) return false;
     if (view === 'ransom' && row.ransomware !== 'Known') return false;
+    if (group.length) return group.includes(row.id);
     if (id) return row.id === id;
     const hay = [row.id, row.vendor, row.product, row.name, ...Object.keys(alias).filter(a => alias[a] === row.id)].join(' ').toLowerCase();
     return tokens.every(token => hay.includes(token));

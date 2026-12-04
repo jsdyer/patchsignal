@@ -1,4 +1,4 @@
-import { cveOf, matchRows, probabilities, advisoryLink } from './model.mjs';
+import { cveOf, matchRows, probabilities, advisoryLink, registerCase, caseIds } from './model.mjs?v=4';
 import {inventoryMatches, isOpen, reviewStates, worksheetCsv} from './inventory.mjs?v=3';
 
 const $ = id => document.getElementById(id);
@@ -142,6 +142,7 @@ function fillEpss(data, code) {
 async function lookup(value) {
   const code = cveOf(value);
   if (!code) { status('Enter a CVE like CVE-2021-44228 or a known nickname such as Log4Shell. Search product names in the catalogue below.', true); return; }
+  $('preview').hidden=true;
   state?.abort();
   state = new AbortController();
   const task = state;
@@ -154,6 +155,8 @@ async function lookup(value) {
   $('description').textContent = 'Loading CVE record…';
   $('epss-summary').textContent = 'Loading FIRST EPSS scores…';
   $('record-links').replaceChildren(link('Official CVE record ↗','https://www.cve.org/CVERecord?id=' + code),link('CISA catalogue ↗','https://www.cisa.gov/known-exploited-vulnerabilities-catalog'),link('Canadian notices citing this CVE ↗','../exploitgraveyard/?ca=' + encodeURIComponent(code)));
+  const story=featured.find(c=>c.ids.includes(code));
+  if(story) $('record-links').append(link('Read the notice history','/exploitgraveyard/cases/'+story.slug+'/'));
   fillEvidence(code);
   status('Checking the CVE Program and FIRST EPSS…');
   const [cve, epss] = await Promise.allSettled([
@@ -173,7 +176,8 @@ async function lookup(value) {
     if (epss.status === 'rejected') throw epss.reason;
     fillEpss(epss.value, code);
   } catch {
-    $('epss-summary').textContent = row?.score ? 'Live scores unavailable · snapshot estimate ' + probability(row.score[0]) + ' · ' + snapshot.epssDate : 'Live FIRST EPSS scores unavailable.';
+    const saved=snapshot?.featuredScores?.[code] ?? row?.score;
+    $('epss-summary').textContent = saved ? 'Live scores unavailable · snapshot estimate ' + probability(saved[0]) + ' · ' + snapshot.epssDate : 'Live FIRST EPSS scores unavailable.';
   }
   status('Sources checked. See each panel for coverage.');
 }
@@ -204,13 +208,61 @@ function renderBrowse() {
   $('previous').disabled = currentPage === 0;
   $('next').disabled = currentPage + 1 >= pages;
 }
-form.addEventListener('submit',event=>{event.preventDefault();lookup(input.value);});
-document.querySelectorAll('[data-cve]').forEach(b=>b.addEventListener('click',()=>lookup(b.dataset.cve)));
+const featured = [...document.querySelectorAll('[data-case]')].map(button => {
+  const {name, case:slug, ids:raw, aliases} = button.dataset;
+  const ids = raw.split(' ');
+  registerCase([name,slug,...aliases.split('|')],ids);
+  button.addEventListener('click',()=>preview(ids[0]));
+  return {name,slug,ids};
+});
+function savedCard(id) {
+  const card = node('article',undefined,'signal stack');
+  const row = snapshot?.rows.find(r=>r.id===id);
+  const score = snapshot?.featuredScores?.[id] ?? row?.score;
+  card.append(node('h3',id),node('p',!snapshot?'CISA data unavailable':row?'CISA listed this on '+row.added:
+    'Outside the '+snapshot.kevDate.slice(0,10)+' CISA edition. Exploitation remains possible.'));
+  if (score) {
+    const bar = node('meter');
+    bar.max=1; bar.value=score[0]; bar.setAttribute('aria-label','30-day probability, 0 to 100%');
+    card.append(node('p','30-day EPSS · '+probability(score[0])+' · '+snapshot.epssDate),bar);
+  } else card.append(node('p','No saved score. Try a live lookup.'));
+  const open = node('button','Look up versions and recent scores','primary');
+  open.type='button';
+  open.onclick=()=>{lookup(id);form.scrollIntoView({block:'start'});input.focus({preventScroll:true});};
+  card.append(open);
+  return card;
+}
+async function preview(id,update=true) {
+  const item=featured.find(c=>c.ids.includes(id));
+  state?.abort();
+  activeID=null;
+  $('detail').hidden=true;
+  input.value=id;
+  if(update) history.replaceState(null,'','#cve='+id);
+  $('preview-title').textContent=item?.name || id;
+  $('signals').replaceChildren(node('p','Reading the saved catalogue…'));
+  $('case-links').replaceChildren(item?link('Read the notice history','/exploitgraveyard/cases/'+item.slug+'/'):
+    link('Search Canadian notices','/exploitgraveyard/?ca='+id),link('Compare named cases','./compare/'));
+  $('preview').hidden=false;
+  $('preview').focus({preventScroll:true});
+  $('preview').scrollIntoView({block:'start'});
+  status('Choose a live lookup above or enter another identifier.');
+  await localData;
+  if(input.value!==id || activeID) return;
+  const ids=[id,...(item?.ids||[]).filter(x=>x!==id)];
+  $('signals').replaceChildren(...ids.map(savedCard));
+}
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const ids=caseIds(input.value);
+  if(ids.length>1) preview(ids[0]);
+  else lookup(input.value);
+});
 for (const id of ['filter','priority']) $(id).addEventListener('input',()=>{currentPage=0;renderBrowse();});
 $('previous').addEventListener('click',()=>{if(currentPage){currentPage--;renderBrowse();}});
 $('next').addEventListener('click',()=>{currentPage++;renderBrowse();});
 const shared = new URLSearchParams(location.hash.slice(1)).get('cve');
-if (shared && cveOf(shared)) input.value = cveOf(shared);
+if (shared && cveOf(shared)) preview(cveOf(shared),false);
 
 let shortlist = [];
 const dispositions = new Map();
@@ -282,4 +334,15 @@ $('export-worksheet').addEventListener('click', () => {
   download.click();
   download.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+$('sample-list').addEventListener('click',()=>{
+  if ($('inventory-input').value.trim() || shortlist.length) {
+    $('sample-hint').textContent='Your shortlist is still here. Open the example in a fresh tab to keep your decisions.';
+    $('sample-hint').append(' ',link('Open a fresh worksheet','./#inventory'));
+    return;
+  }
+  $('inventory-input').value=featured.slice(0,5).flatMap(c=>c.ids).join('\n');
+  $('sample-hint').textContent='Example loaded. Open a row to investigate, or change its review status and export the worksheet.';
+  $('inventory-form').requestSubmit();
 });

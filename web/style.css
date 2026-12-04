@@ -70,3 +70,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #inventory-rows select { min-width: 9rem; }
 #inventory-rows .vendor { display: block; margin-top: .25rem; color: var(--muted); }
 #inventory-form textarea { margin-bottom: .5rem; }
+
+.hero{padding-block:1.4rem}
+h1.compact,.hero h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.045em}
+.signal,.comparison{padding:1rem;border:1px solid var(--line);border-radius:7px;background:var(--paper);min-width:0;overflow-wrap:anywhere}
+.comparison h2{font-size:1.12rem;letter-spacing:0}
+.comparison>*+*{margin-top:.65rem}
+meter{display:block;width:100%;height:1.5rem;accent-color:#326344}
+.starters button:nth-child(-n+2){background:var(--accent)}
+#preview,#inventory,#lookup-title{scroll-margin-top:1rem}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}}
