@@ -3,8 +3,10 @@
 Investigate a public CVE through official CVE Program records and FIRST EPSS scores. The catalogue view is limited to CISA's known-exploited vulnerabilities and can filter by product, score threshold, or ransomware flag. A standalone lookup works for a CVE outside that catalogue. Lookup nicknames are a small curated set.
 
 <!-- coolcode:guide -->
-Pick php2shell to compare both identifiers. The saved cards show known exploitation and a dated 30-day estimate. Open a live lookup for affected versions, or follow the notice history in Exploit Graveyard. Try the sample worksheet to review several bugs and export decisions.
+Try Log4Shell to count Canadian notices that print its CVE and open the most recently updated notice. Pick php2shell to compare both identifiers. The saved cards show known exploitation and a dated 30-day estimate. Open a live lookup for affected versions, or follow the notice history in Exploit Graveyard. Try the sample worksheet to review several bugs and export decisions.
 <!-- /coolcode:guide -->
+
+The Canadian check downloads the public English notice index from /exploitgraveyard/data/canada.json once per tab on first use. The same file serves every CVE. Matching happens locally, including when a saved or live result is displayed. A missing identifier and an unavailable index have separate messages. An update date can follow original publication. A citation cannot identify Canadian victims.
 
 [Search Canadian notices in The Exploit Graveyard](https://coolcode.ca/exploitgraveyard/).
 

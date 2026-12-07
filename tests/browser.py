@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright,expect
 with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=Path(__file__).resolve().parents[1]/'dist')) as server,sync_playwright() as p:
     Thread(target=server.serve_forever,daemon=True).start()
     browser=p.chromium.launch()
-    for width in [360,1200]:
+    for width in [320,1200]:
         page=browser.new_page(viewport=dict(width=width,height=800))
         calls=[]
         errors=[]
@@ -17,9 +17,27 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
         page.goto(f'http://127.0.0.1:{server.server_port}/compare/')
         page.locator('a[href="../#cve=CVE-2026-109619"]').click()
         expect(page.locator('#signals h3')).to_have_text(['CVE-2026-109619','CVE-2026-109618'])
+        expect(page.locator('#signals .canada-result strong').first).to_have_text('Canadian notice count unavailable')
+        archive=[]
+        def canada(route):
+            archive.append(route.request.url)
+            item=dict(cves=['CVE-2021-44228'],title='Sample Canadian notice',serial='EX-1',updated='2021-12-14',path='/en/alerts-advisories/example')
+            route.fulfill(json=dict(checked='2026-12-07T01:00:00Z',notices=[item,{**item,'updated':'2021-12-17','serial':'EX-2'},{**item,'cves':['CVE-2021-442280']}]))
+        page.route('**/exploitgraveyard/data/canada.json',canada)
+        page.locator('[data-canada="CVE-2021-44228"]').click()
+        result=page.locator('#signals .canada-result').first
+        expect(result).to_contain_text('2 Canadian notices cite CVE-2021-44228')
+        expect(result).to_contain_text('EX-2')
+        expect(result.locator('a').first).to_have_attribute('href','https://www.cyber.gc.ca/en/alerts-advisories/example')
+        page.locator('#ca-id').fill('CVE-2099-1234')
+        page.locator('#ca-form button').click()
+        expect(result).to_contain_text('No exact Canadian citation')
+        assert len(archive)==1 and '?' not in archive[0]
         assert not calls
+        page.locator('[data-canada="CVE-2021-44228"]').click()
         page.locator('#signals button').first.click()
         expect(page.locator('#lookup-status')).to_contain_text('Sources checked')
+        expect(page.locator("#live-canada")).to_contain_text("2 Canadian notices")
         assert len(calls)==2
         page.locator('[data-case="linux-ipv4"]').click()
         expect(page.locator('#signals h3')).to_have_text('CVE-2026-98432')

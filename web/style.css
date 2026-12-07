@@ -80,3 +80,14 @@ meter{display:block;width:100%;height:1.5rem;accent-color:#326344}
 .starters button:nth-child(-n+2){background:var(--accent)}
 #preview,#inventory,#lookup-title{scroll-margin-top:1rem}
 @media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+.canada-start {border-top:4px solid #963427;display:grid;gap:.8rem}
+.canada-start p,.canada-result p {margin:.35rem 0;line-height:1.5}
+.canada-start .row input {min-width:0;max-width:100%;flex:1 1 14rem}
+.canada-start label {font-weight:bold}
+.canada-start small,.canada-result small {display:block;color:#44534b;line-height:1.45}
+#ca-error {color:#8c291c}
+.canada-result {background:#f9f1e8;border-left:4px solid #963427;padding:.85rem;overflow-wrap:anywhere}
+.canada-result strong {color:#762517;font-size:1.1rem}
+.canada-result a {font-weight:600}
+@media(min-width:52rem){.canada-start{grid-template-columns:1fr 1fr}.canada-start>.links,.canada-start>small{grid-column:1/-1}}

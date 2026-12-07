@@ -42,6 +42,48 @@ function link(text, href) {
   return a;
 }
 
+// Fetch the same public edition for every lookup. The requested ID stays in this tab.
+let archive;
+function canadianArchive() {
+  archive ??= fetch('/exploitgraveyard/data/canada.json', {
+    credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(18000)
+  }).then(async response => {
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (!/^\d{4}-\d\d-\d\dT/.test(data.checked) || !data.notices?.length ||
+        !data.notices.every(n => Array.isArray(n.cves) && typeof n.title==='string' && typeof n.serial==='string'
+          && /^\d{4}-\d\d-\d\d$/.test(n.updated) && /^\/en\/alerts-advisories\/[a-zA-Z0-9._~%/-]+$/.test(n.path)
+          && !n.path.includes('..'))) throw Error();
+    return data;
+  }).catch(error => { archive=undefined; throw error; });
+  return archive;
+}
+
+function canadianCard(id) {
+  const box=node('section',undefined,'canada-result');
+  const title=node('strong','Checking Canadian notices…');
+  title.setAttribute('role','status');
+  const body=node('div');
+  box.append(title,body,link('Search the Canadian notice index →','/exploitgraveyard/?ca='+encodeURIComponent(id)+'&relation=all#ca-view'));
+  canadianArchive().then(data=>{
+    const found=data.notices.filter(n=>n.cves.includes(id)).sort((a,b)=>b.updated.localeCompare(a.updated));
+    title.textContent=found.length===0 ? 'No exact Canadian citation in this edition' :
+      count.format(found.length)+' Canadian notice'+(found.length===1?' cites':'s cite')+' '+id;
+    body.append(node('small','Cyber Centre index checked '+data.checked.slice(0,10)+' UTC'));
+    if(found.length) {
+      const latest=found[0];
+      const p=node('p','Most recently updated · '+latest.updated+' · ');
+      p.append(link(latest.serial+' · '+latest.title,'https://www.cyber.gc.ca'+latest.path));
+      body.append(p,node('p','This date belongs to the notice. A citation cannot tell us where the flaw was exploited.'));
+    } else body.append(node('p','Some notices name a product without printing its CVE. Check the vendor’s guidance before ruling out exposure.'));
+  }).catch(()=>{
+    title.textContent='Canadian notice count unavailable';
+    body.append(node('p','The saved index could not be read. Try again or check the original archive.'),
+      link('Canadian Cyber Centre archive ↗','https://www.cyber.gc.ca/en/alerts-advisories'));
+  });
+  return box;
+}
+
 function status(text, error = false) {
   $('lookup-status').textContent = text;
   $('lookup-status').dataset.error = String(error);
@@ -147,6 +189,7 @@ async function lookup(value) {
   state = new AbortController();
   const task = state;
   input.value = code;
+  $('ca-id').value=code;
   activeID = code;
   history.replaceState(null, '', '#' + new URLSearchParams({ cve: code }));
   $('detail').hidden = false;
@@ -154,7 +197,8 @@ async function lookup(value) {
   $('cve-id').textContent = code;
   $('description').textContent = 'Loading CVE record…';
   $('epss-summary').textContent = 'Loading FIRST EPSS scores…';
-  $('record-links').replaceChildren(link('Official CVE record ↗','https://www.cve.org/CVERecord?id=' + code),link('CISA catalogue ↗','https://www.cisa.gov/known-exploited-vulnerabilities-catalog'),link('Canadian notices citing this CVE ↗','../exploitgraveyard/?ca=' + encodeURIComponent(code)));
+  $('live-canada').replaceChildren(canadianCard(code));
+  $('record-links').replaceChildren(link('Official CVE record ↗','https://www.cve.org/CVERecord?id=' + code),link('CISA catalogue ↗','https://www.cisa.gov/known-exploited-vulnerabilities-catalog'));
   const story=featured.find(c=>c.ids.includes(code));
   if(story) $('record-links').append(link('Read the notice history','/exploitgraveyard/cases/'+story.slug+'/'));
   fillEvidence(code);
@@ -229,15 +273,28 @@ function savedCard(id) {
   const open = node('button','Look up versions and recent scores','primary');
   open.type='button';
   open.onclick=()=>{lookup(id);form.scrollIntoView({block:'start'});input.focus({preventScroll:true});};
+  card.querySelector('h3').after(canadianCard(id));
   card.append(open);
   return card;
 }
+function checkCanada(value) {
+  const id=cveOf(value);
+  $('ca-error').textContent=id?'':'Enter a full CVE number, for example CVE-2021-44228.';
+  if(!id){$('ca-id').focus();return;}
+  $('ca-id').value=id;
+  preview(id);
+}
+$('ca-form').hidden=false;
+$('ca-form').onsubmit=event=>{event.preventDefault();checkCanada($('ca-id').value);};
+for(const button of document.querySelectorAll('[data-canada]')) button.onclick=()=>checkCanada(button.dataset.canada);
+
 async function preview(id,update=true) {
   const item=featured.find(c=>c.ids.includes(id));
   state?.abort();
   activeID=null;
   $('detail').hidden=true;
   input.value=id;
+  $('ca-id').value=id;
   if(update) history.replaceState(null,'','#cve='+id);
   $('preview-title').textContent=item?.name || id;
   $('signals').replaceChildren(node('p','Reading the saved catalogue…'));

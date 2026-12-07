@@ -1,9 +1,12 @@
 {
   "id": "patchsignal",
   "title": "Patch Signal",
-  "description": "Compare familiar vulnerabilities by known exploitation and daily probability estimates, check versions and try a patch review worksheet.",
+  "description": "Check Canadian Cyber Centre notices for a CVE, compare U.S. exploitation evidence and daily probability estimates, then review affected versions.",
   "category": "security",
   "tags": [
+    "Canada",
+    "Cyber Centre",
+    "Canadian advisories",
     "cisa",
     "kev",
     "epss",

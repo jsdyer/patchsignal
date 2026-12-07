@@ -3,18 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compare php2shell, Ubuntu kernel issues and other familiar CVEs by affected versions, CISA evidence and FIRST estimates. Try a sample patch worksheet.">
+<meta name="description" content="Check Canadian Cyber Centre advisories, CISA evidence and FIRST estimates for a CVE. Try a sample patch worksheet.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.first.org https://cveawg.mitre.org; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>CVE Patch and Advisory Checker · CoolCode</title>
 <link rel="stylesheet" href="style.css">
-<script type="module" src="app.mjs?v=4"></script>
+<script type="module" src="app.mjs?v=canada"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/patchsignal/">
 </head>
 <body>
 <header class="mast"><nav class="wrap nav" aria-label="Main"><a class="brand" href="https://coolcode.ca/">$_ CoolCode.ca</a><a href="https://coolcode.ca/exploitgraveyard/">Exploit Graveyard ↗</a></nav>
-<div class="wrap hero"><h1>Patch <span>Signal</span></h1><p>Review a CVE before scheduling a patch. Compare the affected product versions, FIRST’s recent probability estimates and CISA’s evidence of exploitation.</p><p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p></div></header>
+<div class="wrap hero"><h1>Patch <span>Signal</span></h1><p>Did Canada issue a notice about this software flaw? Compare the Canadian Cyber Centre archive with U.S. exploitation records and a 30-day probability estimate.</p><p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p></div></header>
 <main id="main" class="wrap stack">
+<section id="canada" class="panel canada-start"><div><h2>Check Canadian notices</h2>
+<p>Start with a public vulnerability number (CVE). See how many Canadian notices cite it, which notice was updated most recently and what evidence is available elsewhere.</p></div>
+<form id="ca-form" hidden><label for="ca-id">CVE number</label><div class="row"><input id="ca-id" value="CVE-2021-44228" maxlength="52" required spellcheck="false"><button class="primary">Check saved notices</button></div>
+<small id="ca-error" role="status"></small></form>
+<div class="links"><button type="button" data-canada="CVE-2021-44228">Log4Shell</button><button type="button" data-canada="CVE-2023-4863">WebP image library</button><button type="button" data-canada="CVE-2025-58034">Fortinet</button><a href="/exploitgraveyard/#ca-view">Search Canada by product →</a></div>
+<small>This check uses saved public records. Only the separate live lookup contacts the CVE Program and FIRST.</small></section>
 <section id="examples" class="panel stack"><h2>Pick a bug you remember</h2>
 <p>See the saved evidence immediately. Use the live lookup for affected versions and the recent score chart. For the history behind a headline, follow its notice timeline.</p>
 <div class="chips starters"><!-- examples --></div>
@@ -31,7 +37,7 @@
 <section id="detail" class="panel stack" aria-labelledby="cve-id" hidden>
 <div class="row spread"><h2 id="cve-id"></h2><span class="badge" id="kev-status"></span></div>
 <h3 id="cve-title" hidden></h3><p id="description"></p>
-<div class="links" id="record-links"></div>
+<div id="live-canada"></div><div class="links" id="record-links"></div>
 <div class="grid">
 <div class="card stack" id="cisa-card"><h3>CISA exploitation evidence</h3><p id="cisa-evidence" class="muted"></p><p id="cisa-action"></p></div>
 <div class="card stack"><h3>FIRST EPSS estimate</h3><p id="epss-summary" class="mono"></p><p class="muted">EPSS estimates exploitation in the next 30 days. Percentile compares the score against other CVEs.</p></div>
