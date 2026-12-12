@@ -1,0 +1,71 @@
+name: Patch Signal monthly totals
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 8 * * 1'
+concurrency:
+  group: publication-totals
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  count:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests
+      - name: Collect monthly NVD publication counts
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: python3 scripts/publications.py
+      - uses: actions/upload-artifact@v5
+        with:
+          name: monthly-counts
+          path: web/months.json
+          if-no-files-found: error
+          retention-days: 2
+  save:
+    needs: count
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/download-artifact@v6
+        with:
+          name: monthly-counts
+          path: ${{ runner.temp }}/counts
+      - name: Verify and save only the public monthly totals
+        run: |
+          PYTHONPATH=scripts python3 - <<'PY'
+          import json, os
+          from datetime import datetime,timezone
+          from pathlib import Path
+          import publications as p
+          doc=json.loads((Path(os.environ['RUNNER_TEMP'])/'counts/months.json').read_text())
+          assert set(doc)=={'source','notice','first','latest','checked','count','refreshed','months'}
+          assert doc['source']==p.BASE and doc['notice']==p.NOTICE and doc['first']==p.FIRST
+          t=datetime.fromisoformat(doc['checked'])
+          assert abs((datetime.now(timezone.utc)-t).total_seconds())<86400
+          assert type(doc['refreshed']) is int and 1<=doc['refreshed']<=doc['count']
+          assert [r['month'] for r in doc['months']]==p.months(t.date()) and doc['count']==len(doc['months']) and doc['latest']==doc['months'][-1]['month']
+          for r in doc['months']:
+              assert set(r)=={'month','count','checked'} and type(r['count']) is int and 0<r['count']<=1000000
+              assert datetime.fromisoformat(r['checked']).date()<=t.date()
+          p.TARGET.write_text(json.dumps(doc,indent=2)+'\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/months.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh NVD monthly publication counts'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
