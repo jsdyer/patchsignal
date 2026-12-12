@@ -18,7 +18,10 @@
     "php2shell",
     "Linux",
     "Log4Shell",
-    "Ubuntu"
+    "Ubuntu",
+    "NVD",
+    "publication history",
+    "CISA monthly totals"
   ],
   "icon": "crosshair",
   "url": "/patchsignal/",
@@ -27,7 +30,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "CISA KEV shortlist matching runs locally; individual CVE records and FIRST EPSS estimates load on request.",
+    "detail": "Compare weekly NVD publication totals by month with daily CISA catalogue updates. Check the saved shortlist locally and request CVE or FIRST EPSS details on demand.",
     "cadence": "Daily",
     "probes": [
       {
@@ -57,6 +60,19 @@
           "epssDate"
         ],
         "label": "EPSS score date"
+      },
+      {
+        "url": "https://coolcode.ca/patchsignal/months.json",
+        "path": [
+          "checked"
+        ],
+        "label": "NVD totals checked",
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "months"
+        }
       }
     ]
   },

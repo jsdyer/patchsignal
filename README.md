@@ -3,7 +3,7 @@
 Investigate a public CVE through official CVE Program records and FIRST EPSS scores. The catalogue view is limited to CISA's known-exploited vulnerabilities and can filter by product, score threshold, or ransomware flag. A standalone lookup works for a CVE outside that catalogue. Lookup nicknames are a small curated set.
 
 <!-- coolcode:guide -->
-Try Log4Shell to count Canadian notices that print its CVE and open the most recently updated notice. Pick php2shell to compare both identifiers. The saved cards show known exploitation and a dated 30-day estimate. Open a live lookup for affected versions, or follow the notice history in Exploit Graveyard. Try the sample worksheet to review several bugs and export decisions.
+In Publication history, pick two months and compare daily averages. Switch to CISA to see when records entered its catalogue. Try Log4Shell to count Canadian notices that print its CVE and open the most recently updated notice. Pick php2shell to compare both identifiers. The saved cards show known exploitation and a dated 30-day estimate. Open a live lookup for affected versions, or follow the notice history in Exploit Graveyard. Try the sample worksheet to review several bugs and export decisions.
 <!-- /coolcode:guide -->
 
 The Canadian check downloads the public English notice index from /exploitgraveyard/data/canada.json once per tab on first use. The same file serves every CVE. Matching happens locally, including when a saved or live result is displayed. A missing identifier and an unavailable index have separate messages. An update date can follow original publication. A citation cannot identify Canadian victims.
@@ -19,6 +19,12 @@ The build downloads CISA's [official CC0 KEV mirror](https://github.com/cisagov/
 
 The browser sends exact CVE identifiers to the CVE Program and FIRST APIs. EPSS estimates the probability of attempted exploitation in the following 30 days. Scores, CISA confirmation, vendor affected-version ranges and product deployment context answer different questions. A CISA due date is displayed as published.
 
+
+## Publication history
+
+[Explore closed months since 2021](https://coolcode.ca/patchsignal/?view=history). Select the largest month or any calendar cell, compare a year earlier, change to daily averages, or export the monthly series. The two sources measure different events. A publication count cannot measure the number of attacks.
+
+Each Monday, publications.yml refreshes recent months and rotates through older counts on the [NVD API](https://nvd.nist.gov/developers/vulnerabilities). The optional NVD_API_KEY stays in Actions. If declined, the job warns and uses the public rate. Only aggregate non-rejected totals are stored. The everyday Pages build reads months.json and dates from the CISA snapshot. Individual cells carry their own check dates.
 
 ## Named comparisons
 

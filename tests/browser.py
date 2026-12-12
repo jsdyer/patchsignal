@@ -1,3 +1,4 @@
+import os
 """Run after building. External calls are blocked to exercise offline fallbacks."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
@@ -7,7 +8,7 @@ from playwright.sync_api import sync_playwright,expect
 
 with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=Path(__file__).resolve().parents[1]/'dist')) as server,sync_playwright() as p:
     Thread(target=server.serve_forever,daemon=True).start()
-    browser=p.chromium.launch()
+    browser=p.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
     for width in [320,1200]:
         page=browser.new_page(viewport=dict(width=width,height=800))
         calls=[]
@@ -47,6 +48,20 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
         page.locator('#sample-list').click()
         expect(page.locator('#inventory-input')).to_have_value('CVE-2099-1234')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.locator('#ps-views a').last.click()
+        expect(page.locator('#history-content')).to_be_visible()
+        assert page.locator('#ps-years button').count() >= 71
+        page.locator('#ps-years button[value="2023-01"]').click()
+        page.locator('#same-month').click()
+        expect(page.locator('#first-month')).to_have_value('2022-01')
+        page.select_option('#scale','daily')
+        expect(page.locator('#last-count')).to_contain_text('per day')
+        page.select_option('#measure','kev')
+        expect(page.locator('#receipt')).to_be_hidden()
+        page.locator('#peak').click()
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.locator('#ps-views a').first.click()
+        expect(page.locator('#inventory-input')).to_have_value('CVE-2099-1234')
         assert not errors,errors
         page.close()
     browser.close()

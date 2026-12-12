@@ -8,13 +8,16 @@
 <title>CVE Patch and Advisory Checker · CoolCode</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.mjs?v=canada"></script>
+<script type="module" src="history.mjs"></script>
+<script defer src="/assets/tool-layout.js" referrerpolicy="no-referrer"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/patchsignal/">
 </head>
 <body>
 <header class="mast"><nav class="wrap nav" aria-label="Main"><a class="brand" href="https://coolcode.ca/">$_ CoolCode.ca</a><a href="https://coolcode.ca/exploitgraveyard/">Exploit Graveyard ↗</a></nav>
 <div class="wrap hero"><h1>Patch <span>Signal</span></h1><p>Did Canada issue a notice about this software flaw? Compare the Canadian Cyber Centre archive with U.S. exploitation records and a 30-day probability estimate.</p><p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p></div></header>
-<main id="main" class="wrap stack">
+<nav id="ps-views" class="wrap row" aria-label="Patch Signal views"><a class="btn" href="./" aria-current="page">Advisory checker</a><a class="btn" href="?view=history">Publication history</a></nav>
+<main id="main" class="wrap stack"><div id="checker" class="stack">
 <section id="canada" class="panel canada-start"><div><h2>Check Canadian notices</h2>
 <p>Start with a public vulnerability number (CVE). See how many Canadian notices cite it, which notice was updated most recently and what evidence is available elsewhere.</p></div>
 <form id="ca-form" hidden><label for="ca-id">CVE number</label><div class="row"><input id="ca-id" value="CVE-2021-44228" maxlength="52" required spellcheck="false"><button class="primary">Check saved notices</button></div>
@@ -68,7 +71,29 @@
 <div id="browse-table" class="table" tabindex="0" hidden><table><thead><tr><th scope="col">CVE / product</th><th scope="col">EPSS</th><th scope="col">KEV added</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="row spread" id="pagination" hidden><button id="previous">Previous</button><span id="page" class="muted"></span><button id="next">Next</button></div>
 </section>
-</main>
+</div><section id="history-view" hidden class="panel stack" aria-labelledby="history-title">
+<h2 id="history-title">When did software disclosures surge?</h2>
+<p>A CVE is a public record of a software vulnerability. Explore publication activity by month. A spike may reflect a batch of records published together. It cannot tell us how many attacks took place.</p>
+<p id="history-status" role="status">Reading the saved monthly totals…</p>
+<div id="history-content" class="stack" hidden>
+<div class="row">
+<label class="field">What to count<select id="measure"><option value="nvd">CVEs published · NVD</option><option value="kev">Entries added to CISA’s catalogue</option></select></label>
+<label class="field">Show<select id="scale"><option value="total">Monthly total</option><option value="daily">Average per calendar day</option></select></label></div>
+<p id="population"></p>
+<div class="row spread"><button id="peak">Find the peak</button><button id="same-month">Compare a year apart</button><button id="shuffle">Surprise me</button></div>
+<div class="ps-compare"><label>First month<select id="first-month"></select><strong id="first-count"></strong></label><label>Second month<select id="last-month"></select><strong id="last-count"></strong></label></div>
+<p class="ps-result" id="change" aria-live="polite"></p>
+<div id="ps-years" aria-label="Values by year and month"></div>
+<p class="muted">Choose a square to move the second month. Darker squares mean higher values across the whole calendar. A dash marks an unavailable month.</p>
+<div class="row"><a id="share-period" class="btn">Link to this comparison</a><button id="save-months">Download monthly CSV</button></div>
+<details><summary>How to read these figures</summary>
+<p>The NVD count excludes rejected records. The CISA series counts the month an entry was added to its Known Exploited Vulnerabilities catalogue, even if the original disclosure happened years earlier. These populations have different timelines. Dividing one by the other would give a misleading percentage.</p>
+<p>Complete months only. Counts may change as publishers revise their records. Monthly totals start in January 2021 for NVD and November 2021 for CISA.</p>
+<p><a id="receipt">Check the second month’s totalResults at NVD</a></p><p id="ps-vintage"></p></details>
+</div>
+<p class="muted"><a href="https://nvd.nist.gov/developers/vulnerabilities">NIST National Vulnerability Database</a> · <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA catalogue</a> · <a href="/datadrawer/">Data Drawer</a></p>
+<p><small>This product uses data from the NVD API but is not endorsed or certified by the NVD.</small></p>
+</section></main>
 <footer class="wrap foot"><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a><a href="https://www.first.org/epss/data">FIRST EPSS data</a><a href="https://www.cve.org/">CVE Program</a><a href="https://github.com/jsdyer/patchsignal">Source repository</a> <a href="https://coolcode.ca/report/?tool=patchsignal" referrerpolicy="no-referrer">Report an issue</a></footer>
 </body>
 </html>
