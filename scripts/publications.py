@@ -41,14 +41,26 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+class AuthUnavailable(Exception):
+    pass
+
+
 def read_count(month, key):
-    request = Request(query(month), headers={'apiKey':key,'User-Agent':'CoolCode monthly statistics (+https://coolcode.ca/patchsignal/)'})
+    headers={'User-Agent':'CoolCode monthly statistics (+https://coolcode.ca/patchsignal/)'}
+    if key:
+        headers['apiKey']=key
+    request = Request(query(month), headers=headers)
     for attempt in range(3):
         try:
             with build_opener(NoRedirect()).open(request,timeout=45) as r:
                 return count(json.loads(r.read(1000001)))
         except HTTPError as e:
             print('NVD HTTP',e.code,month,flush=True)
+            if key and e.code in (400,401,403,404):
+                label=e.headers.get('message','').lower()
+                if 'key' in label:
+                    print('NVD key status:', 'not activated' if 'activat' in label else 'invalid' if 'invalid' in label else 'key error',flush=True)
+                raise AuthUnavailable
             if e.code in (400,401,403,404):break
         except (OSError,ValueError,TypeError,AttributeError):
             print('No valid result',month,flush=True)
@@ -80,8 +92,17 @@ def collect(previous, today, lookup, pause=time.sleep):
 
 if __name__=='__main__':
     key=os.environ.get('NVD_API_KEY','').strip()
-    if not key: raise SystemExit('NVD key missing')
+    def fetch(month):
+        global key
+        try:
+            return read_count(month,key)
+        except AuthUnavailable:
+            print('::warning::NVD declined the authenticated request. Switching to the public count endpoint at the public rate.',flush=True)
+            key=''
+            time.sleep(7)
+            return read_count(month,key)
     saved=json.loads(TARGET.read_text()) if TARGET.exists() else {}
-    result=collect(saved,datetime.now(timezone.utc).date(),lambda m:read_count(m,key))
+    result=collect(saved,datetime.now(timezone.utc).date(),fetch)
+    print('Access used:', 'authenticated' if key else 'public',flush=True)
     result['checked']=datetime.now(timezone.utc).isoformat(timespec='seconds')
     TARGET.write_text(json.dumps(result,indent=2)+'\n')
